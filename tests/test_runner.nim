@@ -278,12 +278,36 @@ suite "the runner on the reference backend":
       check r.outcome == roPassed
 
   test "a dwell that the scenario depends on: green in realistic mode, red in fast mode, reported":
-    let fast = runJson(root / "tests/runner/dwell-dependent.yaml", "refapp", @["--mode", "fast"])
+    # fast mode on the held application: its sort waits for a wait the scenario
+    # does not have, so the list is read unsorted whatever the host's load; the
+    # realistic run is on the timed application, where the dwell outlasts the sort
+    let fast = runJson(root / "tests/runner/dwell-dependent.yaml", "cmd:" & refapp & " --held",
+                       @["--mode", "fast"])
     let real = runJson(root / "tests/runner/dwell-dependent.yaml", "refapp", @["--mode", "realistic"])
     check fast["outcome"].getStr == "failed"
     check real["outcome"].getStr == "passed"
     check fast["timingDependent"].getBool
     check real["timingDependent"].getBool
+
+  test "a dwell that the scenario depends on is red in fast mode however slow the host":
+    # A loaded host: every input takes longer to come back than the reference
+    # application's sort takes. Fast mode must still read the list unsorted.
+    let (pk, _) = parsePackFile(pack)
+    proc slowHost(scenario: string): RunResult =
+      let (sc, _) = parseScenarioFile(scenario)
+      let b = spawnJsonLinesBackend(refapp, @["--held"])
+      defer: b.close()
+      let send = b.send
+      b.send = proc (action: JsonNode) =
+        send(action)
+        sleep(400)
+      result = runScenario(sc, pk, b, RunOptions(mode: tmFast, scenarioDir: scenario.parentDir))
+      checkpoint scenario & ": " & result.message
+    let r = slowHost(root / "tests/runner/dwell-dependent.yaml")
+    check r.outcome == roFailed
+    check r.steps[^1].kind == "expect" and r.steps[^1].status == ssFailed
+    # the held sort is released by the wait a correct scenario has
+    check slowHost(root / "conformance/scenarios/sort-and-layout.yaml").outcome == roPassed
 
   test "a wait never passes by timing out, and reports the last observed state":
     let r = runJson(root / "tests/runner/wait-timeout.yaml", "refapp")

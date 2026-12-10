@@ -46,6 +46,8 @@ type
       ## the cast being recorded: the screen at every step
     clients: Table[string, App]    ## named clients; `app` is the selected one
     launch: tuple[width, height: int]
+    held: bool
+      ## asynchronous work waits for the scenario to wait on it, not for time
 
 const Capabilities = ["input.key", "input.chord", "input.text", "input.pointer.move",
                       "input.pointer.click", "input.pointer.drag", "input.wheel", "input.hover",
@@ -272,9 +274,22 @@ proc modBits(mods: set[ModKey]): int =
   (if mkShift in mods: 4 else: 0) + (if mkAlt in mods: 8 else: 0) +
     (if mkCtrl in mods: 16 else: 0)
 
+const HeldDue = high(int64)   ## the due time of work that waits to be released
+
+proc hold(st: RefappState) =
+  ## `held`: work an input started is not due until the scenario waits on it.
+  ## A due time of 0 is work already released (it finishes at the next tick).
+  if st.held and st.app.pending != pendNone and st.app.pendingDue notin [0'i64, HeldDue]:
+    st.app.pendingDue = HeldDue
+
+proc release(st: RefappState) =
+  if st.app.pendingDue == HeldDue: st.app.pendingDue = 0
+
 proc feed(st: RefappState; bytes: string) =
   var buf = bytes
-  for e in decodeTerminalInput(buf): st.app.handle(e)
+  for e in decodeTerminalInput(buf):
+    st.app.handle(e)
+    st.hold()   # before a realistic run's pause lets any time pass
 
 proc elementOf(st: RefappState; id: string): Element =
   if not st.ids.hasKey(id): raise backendError(beNotFound, "no instance " & id)
@@ -416,6 +431,7 @@ proc sendAction(st: RefappState; a: JsonNode) =
 proc awaitCond(st: RefappState; cond: string; timeoutMs: int): bool =
   st.requireApp()
   if st.defect == dfEarlySync: return true
+  if cond in ["note-list.loaded", "idle"]: st.release()
   let deadline = getMonoTime() + initDuration(milliseconds = timeoutMs)
   while true:
     let met = case cond
@@ -515,7 +531,7 @@ proc clientOp(st: RefappState; op: string; args: JsonNode) =
   else: raise backendError(beProtocol, "unknown client op '" & op & "'")
 
 proc newRefappBackend*(defect: PlantedDefect = dfNone; without: seq[string] = @[];
-                       churning = false; slowReadMs = 0): Backend =
+                       churning = false; slowReadMs = 0; held = false): Backend =
   ## `churning`: not a defect. A real window can redraw between the runner's
   ## locate and its read (an element that re-lays itself out after an input, or
   ## while a build runs), and the instance it located is then gone. The
@@ -526,9 +542,16 @@ proc newRefappBackend*(defect: PlantedDefect = dfNone; without: seq[string] = @[
   ## `slowReadMs`: not a defect either. Every read takes that long, as reading
   ## a large window's whole surface does on a loaded machine; a wait whose
   ## check is still reading at its deadline has overrun its timeout.
+  ##
+  ## `held`: not a defect. The application's asynchronous work (a sort, a
+  ## filter, an archive) does not finish because time passed: it is held until
+  ## the scenario waits on `note-list.loaded` or `idle`, and then finishes. A
+  ## scenario that reads the result without that wait reads it unfinished on
+  ## every run, however fast or slow the host, where on the timed application
+  ## the outcome would depend on how long the host took to get to the read.
   let st = RefappState(defect: defect, t0: getMonoTime(), without: without,
                        churning: churning, redrawPending: churning,
-                       sendRedrawPending: churning, slowReadMs: slowReadMs)
+                       sendRedrawPending: churning, slowReadMs: slowReadMs, held: held)
   result = Backend()
   result.hello = proc (): Hello =
     var caps: seq[string]
