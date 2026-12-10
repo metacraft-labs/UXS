@@ -175,7 +175,7 @@ is always available.
 the application while it runs — another program writing a file, a second process of the
 product started from a shell. It is never the application's own state, and a stage
 procedure cannot be named here. An `act` step has no `settle`: wait for the application's
-answer by name. A backend without the `act` capability makes such a scenario
+answer by name (an observation directly after an `act` is lint warning L17). A backend without the `act` capability makes such a scenario
 `unsupported`.
 
 ### Flows, beats, captures and extension steps
@@ -332,6 +332,7 @@ one reading of its surface; on any other, the runner locates and reads each chil
 | L10  | a pack role, property, flow or assertion named like a format keyword                                                                                       | error    |
 | L11  | a flow that, expanded, breaks L1                                                                                                                           | error    |
 | L12  | two steps with the same id, two beats with the same name, or two captures with the same name                                                               | error    |
+| L17  | an observation directly after an `act` with no wait between                                                                                                | warning  |
 
 ## The command line
 

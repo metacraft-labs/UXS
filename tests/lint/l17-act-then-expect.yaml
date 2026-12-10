@@ -1,0 +1,11 @@
+# expect: L17:11
+# An act directly followed by an observation: nothing waits for the
+# application's answer to the change, so the observation may read it too early.
+scenario: 1
+name: lint/l17-act-then-expect
+pack: notes-app
+stage:
+  - use: launch-app
+steps:
+  - act: { use: write-file, with: { path: notes.json, content: "[]" } }
+  - expect: { at: note-list, count: 0 }

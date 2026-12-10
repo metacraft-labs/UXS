@@ -29,6 +29,8 @@
 ##        declared, not yet opened, or closed), or opening one twice       | error |
 ## | L15 | a `wheel` with both `until` and `amount`: one says how far, the other
 ##        says when to stop                                                | error |
+## | L17 | an observation directly after an `act`, with no wait between: the
+##        application answers a change outside it in its own time         | warning |
 
 import std/[strutils, tables, sets, sequtils]
 import ./model, ./yaml, ./scenario, ./predicates
@@ -335,7 +337,7 @@ proc lintStep(l: var Linter; s: Step) =
 proc lintSteps(l: var Linter; steps: seq[Step]) =
   for s in steps: l.lintStep(s)
 
-# --- sequence rules (L5, L6) over the flattened run order ----------------------------
+# --- sequence rules (L5, L6, L17) over the flattened run order ----------------------------
 
 proc flatten(l: Linter; steps: seq[Step]; depth: int; into: var seq[Step]) =
   for s in steps:
@@ -372,6 +374,13 @@ proc lintSequence(l: var Linter) =
     if s.leadIn >= 0 and s.kind == stExpect and k > 0 and flat[k - 1].kind != stWait:
       l.warn(s.line, s.col, "L6", "this observation has a lead-in and no sync condition " &
         "before it; it may depend on time")
+    # an act makes its change outside the application, which answers in its own
+    # time, and an act has no settle: an observation straight after it races
+    # that answer unless a wait names it (in the spirit of L5)
+    if s.kind == stAct and next != nil and next.kind == stExpect:
+      l.warn(next.line, next.col, "L17", "this observation directly follows an act with " &
+        "no wait; the application answers a change outside it in its own time, so add a " &
+        "wait on the condition the change causes")
 
 # --- anchors and duplicates (L9, L12) -------------------------------------------------
 

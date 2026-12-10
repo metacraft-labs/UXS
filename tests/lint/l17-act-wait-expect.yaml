@@ -1,0 +1,12 @@
+# expect:
+# The same act and observation with a wait between them: the scenario waits for
+# the application's answer to the change by name before it observes.
+scenario: 1
+name: lint/l17-act-wait-expect
+pack: notes-app
+stage:
+  - use: launch-app
+steps:
+  - act: { use: write-file, with: { path: notes.json, content: "[]" } }
+  - wait: { until: { at: note-list, count: 0 } }
+  - expect: { at: note-list, count: 0 }
