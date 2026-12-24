@@ -15,7 +15,10 @@ repos:
       # 1024 KB, passed explicitly because upstream's default is 500 KB.
       - id: check-added-large-files
         args: ["--maxkb=1024"]
+      # Not the fixtures whose exact bytes and line numbers are the test
+      # (.prettierignore leaves them alone for the same reason).
       - id: end-of-file-fixer
+        exclude: ^tests/(schema|lint)/
 
   - repo: https://github.com/metacraft-labs/devops-modules
     rev: 571c44be3fb2e8c096cfb5848fffb79a6347a943

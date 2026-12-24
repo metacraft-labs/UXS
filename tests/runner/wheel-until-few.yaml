@@ -7,5 +7,15 @@ stage:
     with: { fixture: ../../conformance/fixtures/many-notes.json }
   - use: launch-app
 steps:
-  - wheel: { at: note-list, direction: down, until: { at: 'note-list/note[title="Note 20"]', geometry: { visible: true } } }
-  - expect: { at: 'note-list/note[title="Note 20"]', geometry: { visible: true } }
+  - wheel:
+      {
+        at: note-list,
+        direction: down,
+        until:
+          {
+            at: 'note-list/note[title="Note 20"]',
+            geometry: { visible: true },
+          },
+      }
+  - expect:
+      { at: 'note-list/note[title="Note 20"]', geometry: { visible: true } }

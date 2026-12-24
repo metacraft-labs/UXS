@@ -18,9 +18,9 @@ A run directory keeps everything the run wrote. For each lossless recording an a
 (`session.mkv`, or `session.<client>.mkv` with several clients), the action adds one file
 beside it:
 
-| File | What it is for |
-|---|---|
-| `session*.mkv` | The evidence: the frames exactly as recorded (H.264 RGB at qp 0). Compare pixels, or cut stills, from this one. |
+| File           | What it is for                                                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `session*.mkv` | The evidence: the frames exactly as recorded (H.264 RGB at qp 0). Compare pixels, or cut stills, from this one.                                   |
 | `session*.mp4` | For viewing: H.264 4:2:0 at CRF 28 that any browser plays, at the recording's size (an odd edge cropped to even, never scaled), with `faststart`. |
 
 The copy needs `ffmpeg` on the runner (or `FFMPEG_BIN`). Without one, the action says so

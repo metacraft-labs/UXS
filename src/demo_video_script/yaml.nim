@@ -797,4 +797,3 @@ proc fromJson*(j: JsonNode): YNode =
     var r = YNode(kind: yMap)
     for k, v in j: (r.keys.add YNode(kind: yString, s: k); r.values.add fromJson(v))
     r
-
