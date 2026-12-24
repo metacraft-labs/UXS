@@ -285,7 +285,7 @@ suite "a wait's timeout":
 
 suite "a check reads only the children that decide it":
   # on a backend that locates and reads children one at a time (the reference
-  # backend with its one-call children read withheld)
+  # backend with both of its one-call children reads withheld)
   test "some decided by the first of thirty children locates one child, not thirty":
     # thirty notes, only the first pinned: `has-pinned` ("some note: note.pinned
     # == true") holds at the first child. The transcript of the JSON-lines
@@ -293,7 +293,7 @@ suite "a check reads only the children that decide it":
     let t = getTempDir() / ("dvs-lazy-" & $getCurrentProcessId())
     defer: removeFile(t)
     let (o, code) = run(["run", root / "tests/runner/lazy-some.yaml", "--pack", pack,
-                         "--backend", "cmd:" & refapp & " --without=observe.children", "--record", "off"],
+                         "--backend", "cmd:" & refapp & " --without=observe.children,observe.children.by-locator", "--record", "off"],
                         [("DVS_PROTOCOL_TRANSCRIPT", t)])
     checkpoint o
     check code == 0
@@ -309,7 +309,7 @@ suite "a check reads only the children that decide it":
     let t = getTempDir() / ("dvs-lazy-count-" & $getCurrentProcessId())
     defer: removeFile(t)
     let (o, code) = run(["run", root / "tests/runner/lazy-count.yaml", "--pack", pack,
-                         "--backend", "cmd:" & refapp & " --without=observe.children", "--record", "off"],
+                         "--backend", "cmd:" & refapp & " --without=observe.children,observe.children.by-locator", "--record", "off"],
                         [("DVS_PROTOCOL_TRANSCRIPT", t)])
     checkpoint o
     check code == 0
