@@ -347,9 +347,9 @@ proc editText(text: var string; caret: var int; e: InputEvent): bool =
   elif e.kind == evKey and e.key == "Right": caret = min(runes.len, caret + 1)
   elif e.kind == evKey and e.key == "Home": caret = 0
   elif e.kind == evKey and e.key == "End": caret = runes.len
-  elif (e.kind == evChar and e.ch == "a" and mkCtrl in e.mods) or
-       (e.kind == evKey and e.key == "a" and mkCtrl in e.mods):
-    # select all: the next character replaces everything
+  elif ((e.kind == evChar and e.ch == "a") or (e.kind == evKey and e.key == "a")) and
+       (mkCtrl in e.mods or mkMeta in e.mods):
+    # select all (Ctrl+a, on macOS Meta+a): the next character replaces everything
     runes.setLen(0)
     caret = 0
   else:

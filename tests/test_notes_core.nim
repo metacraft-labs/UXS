@@ -1,5 +1,5 @@
 ## The conformance application's core: how it tells a double-click from two
-## clicks. Driven through `handle` with a scripted handling clock (the one
+## clicks, a wheel notch from its release, and select-all from typing. Driven through `handle` with a scripted handling clock (the one
 ## stand-in, and why it is not a mock: the defect is a matter of when the
 ## application gets to an event, which a loaded machine decides and a test
 ## cannot make happen on demand; the events themselves are the ones the
@@ -63,3 +63,27 @@ suite "the terminal's wheel":
     for e in both:
       if e.kind == evWheel: inc wheels
     check wheels == 1
+
+suite "select all in a text field":
+  proc typed(app: App; ch: string; mods: set[ModKey] = {}) =
+    app.handle(InputEvent(kind: evChar, ch: ch, mods: mods))
+
+  for (name, modifier) in [("Ctrl", mkCtrl), ("Meta, the primary modifier on macOS,", mkMeta)]:
+    test name & " with a makes the next character replace the dialog's text":
+      var handled = 10_000'i64
+      let app = appAt(addr handled)
+      app.click(addr handled, 10_000, 5_000_000)
+      app.click(addr handled, 10_100, 5_000_100)
+      check app.dialogOpen and app.dialogValue.len > 1
+      app.typed("a", {modifier})
+      app.typed("S")
+      check app.dialogValue == "S"
+
+  test "Alt with a selects nothing":
+    var handled = 10_000'i64
+    let app = appAt(addr handled)
+    app.click(addr handled, 10_000, 5_000_000)
+    app.click(addr handled, 10_100, 5_000_100)
+    let before = app.dialogValue
+    app.typed("a", {mkAlt})
+    check app.dialogValue == before

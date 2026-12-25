@@ -93,6 +93,8 @@ ARMS = [
         "a children read that takes children of every role"),
     Arm("N2", N, "            if final == 'M':\n", "            if true:\n",
         "a wheel notch's release taken as a second notch"),
+    Arm("N3", N, "       (mkCtrl in e.mods or mkMeta in e.mods):\n", "       (mkCtrl in e.mods):\n",
+        "select-all answers Ctrl only: Mod+a on macOS types behind the old text"),
     Arm("W1", R, '    if last == "": return\n    if notches >= limit:', "    if notches >= limit:",
         "wheel until does not stop when its observation holds: it turns on to the limit"),
     Arm("W2", R, "    if notches >= limit:", "    if notches > limit:",
