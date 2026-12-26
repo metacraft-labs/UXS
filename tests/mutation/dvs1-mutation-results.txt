@@ -1,88 +1,88 @@
-# dvs1 mutation results — 2026-12-02 21:33:53 +0200
+# dvs1 mutation results — 2026-12-26 11:28:25 +0200
 # kill command: just test
-# clean run 652.4s; each arm's limit 1957s; a TIMEOUT counts as killed (the clean run finished within half the limit)
+# clean run 492.1s; each arm's limit 1476s; a TIMEOUT counts as killed (the clean run finished within half the limit)
 
-KILLED   G1      111.3s  a modifier dropped from a parsed chord
+KILLED   G1       79.6s  a modifier dropped from a parsed chord
            |   [OK] signatures
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_grammar'
            | error: Recipe `test-unit` failed on line 71 with exit code 1
-KILLED   G2      112.5s  Mod resolved to the wrong platform key
+KILLED   G2       80.2s  Mod resolved to the wrong platform key
            |   [OK] signatures
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_grammar'
            | error: Recipe `test-unit` failed on line 71 with exit code 1
-KILLED   G3      133.1s  a locator key parsed as an ordinal
+KILLED   G3       75.4s  a locator key parsed as an ordinal
            |   [OK] signatures
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_grammar'
            | error: Recipe `test-unit` failed on line 71 with exit code 1
-KILLED   S1      119.5s  the version check removed
+KILLED   S1       90.1s  the version check removed
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   S2      116.7s  L1: settle accepted on a step kind that does not settle
+KILLED   S2       86.3s  L1: settle accepted on a step kind that does not settle
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   S3      134.7s  L1: a stage call in steps no longer named as one
+KILLED   S3       95.9s  L1: a stage call in steps no longer named as one
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   L2      122.9s  L2: a locator key that is not a declared key accepted
+KILLED   L2       93.3s  L2: a locator key that is not a declared key accepted
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   L2p     131.9s  L2: an undeclared property observed
+KILLED   L2p      88.3s  L2: an undeclared property observed
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   L3      144.1s  L3: the affordance check removed
+KILLED   L3       86.9s  L3: the affordance check removed
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   L4      132.4s  L4: an ordinal accepted without a warning
+KILLED   L4       88.9s  L4: an ordinal accepted without a warning
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   L5      102.9s  L5: the settle condition inverted
+KILLED   L5       69.1s  L5: the settle condition inverted
            |   [FAILED] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   L6      109.4s  L6: a dwell before an observation not warned
+KILLED   L6       68.6s  L6: a dwell before an observation not warned
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   L7      118.2s  L7: an undeclared sync condition accepted
+KILLED   L7       89.8s  L7: an undeclared sync condition accepted
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   L8      122.2s  L8: an extension step without its backend accepted
+KILLED   L8       87.2s  L8: an extension step without its backend accepted
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   L9      149.6s  L9: a dangling narration anchor accepted
+KILLED   L9       83.8s  L9: a dangling narration anchor accepted
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   L10     160.9s  L10: a role named like a keyword accepted
+KILLED   L10      77.7s  L10: a role named like a keyword accepted
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   L11     135.4s  L11: a flow violating L1 accepted
+KILLED   L11      75.5s  L11: a flow violating L1 accepted
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   L12     147.1s  L12: duplicate capture names accepted
+KILLED   L12      81.8s  L12: duplicate capture names accepted
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   SC1     164.6s  the published schema's steps relaxed to accept misplaced reserved keys
+KILLED   SC1     119.2s  the published schema's steps relaxed to accept misplaced reserved keys
            | FAIL tests/schema/invalid/stage-with-action.yaml: schema says valid (), parser says invalid (a stage procedure cannot be called from steps; after the stage, ste
            | schema agreement: 51 valid, 62 invalid, 4 not YAML, 4 refused by name; 3 disagreement(s)
            | error: Recipe `test-schema-agreement` failed on line 103 with exit code 1
-KILLED   L15      93.5s  L15: a wheel with both until and amount accepted
+KILLED   L15      71.5s  L15: a wheel with both until and amount accepted
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1
-KILLED   S4w     112.8s  a wheel's until parsed and dropped: the wheel turns its amount once
+KILLED   S4w      77.8s  a wheel's until parsed and dropped: the wheel turns its amount once
            |   [OK] uxs CLI alias works on .uxs.yaml files
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_cli'
            | error: Recipe `test-cli` failed on line 76 with exit code 1

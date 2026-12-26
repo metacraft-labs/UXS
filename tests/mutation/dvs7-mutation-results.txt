@@ -1,116 +1,116 @@
-# dvs7 mutation results — 2026-12-03 00:27:43 +0200
+# dvs7 mutation results — 2026-12-26 11:23:04 +0200
 # kill command: just build test-recordings
-# clean run 171.2s; each arm's limit 514s; a TIMEOUT counts as killed (the clean run finished within half the limit)
+# clean run 171.3s; each arm's limit 514s; a TIMEOUT counts as killed (the clean run finished within half the limit)
 
-KILLED   C1       64.9s  retention keeping one run too few
+KILLED   C1       57.8s  retention keeping one run too few
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C2       69.9s  retention deleting a failure younger than the horizon
+KILLED   C2       56.3s  retention deleting a failure younger than the horizon
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C3       72.6s  a recording written outside the build directory
+KILLED   C3       58.2s  a recording written outside the build directory
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C4       72.8s  a recording allowed into a shared state directory
+KILLED   C4       57.8s  a recording allowed into a shared state directory
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C5       92.7s  a volatile region ignored
+KILLED   C5       69.0s  a volatile region ignored
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C6       82.0s  a declared volatile region not masked
+KILLED   C6       60.2s  a declared volatile region not masked
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C7       82.1s  the machine's time in a deterministic timeline
+KILLED   C7       63.4s  the machine's time in a deterministic timeline
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C8       85.5s  a citation resolved without its capture name
+KILLED   C8       64.7s  a citation resolved without its capture name
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C9       70.9s  a lane passing an unexpected unsupported
+KILLED   C9       56.3s  a lane passing an unexpected unsupported
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C10      87.5s  a failure bundle without the backend's log
+KILLED   C10      64.7s  a failure bundle without the backend's log
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C11      89.9s  a passing run's captures deleted with its recording
+KILLED   C11      70.4s  a passing run's captures deleted with its recording
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C12      98.3s  a passing run's recording kept beside its captures
+KILLED   C12      77.9s  a passing run's recording kept beside its captures
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C13      95.1s  a stage call's limit ignored
+KILLED   C13      85.9s  a stage call's limit ignored
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C14      80.2s  the stage not given its time limit
+KILLED   C14      58.5s  the stage not given its time limit
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C15      98.2s  a lane's stage-timeout ignored
+KILLED   C15      65.5s  a lane's stage-timeout ignored
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C16      88.3s  reported progress ignored: the settle fails at the settle timeout, as the fixed bound did
+KILLED   C16      68.6s  reported progress ignored: the settle fails at the settle timeout, as the fixed bound did
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C17     151.6s  no settle cap: an application still changing is waited on without end
+KILLED   C17     137.6s  no settle cap: an application still changing is waited on without end
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C18      72.5s  a backend's reported progress dropped by the JSON-lines client
+KILLED   C18      63.5s  a backend's reported progress dropped by the JSON-lines client
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C19      63.8s  a lane's settle-cap ignored
+KILLED   C19      60.7s  a lane's settle-cap ignored
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C20      58.7s  the backend's reading of a settle dropped by the JSON-lines client
+KILLED   C20      56.8s  the backend's reading of a settle dropped by the JSON-lines client
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C21      77.2s  the settle cap's message ignoring what the backend last saw
+KILLED   C21      68.8s  the settle cap's message ignoring what the backend last saw
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C22      85.2s  a check still in flight at a wait's deadline passing the wait (the overrun ignored)
+KILLED   C22      65.9s  a check still in flight at a wait's deadline passing the wait (the overrun ignored)
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C23      83.0s  a quantifier reading every child before it decides (some/every/none not lazy)
+KILLED   C23      63.9s  a quantifier reading every child before it decides (some/every/none not lazy)
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C24      98.9s  a count compared with a number reading every child
+KILLED   C24      69.2s  a count compared with a number reading every child
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C25     120.8s  a user's directory under one everyone writes to (/var/tmp) taken as private
+KILLED   C25      83.9s  a user's directory under one everyone writes to (/var/tmp) taken as private
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C26      84.9s  another user's directory in /var taken as the user's own
+KILLED   C26      68.4s  another user's directory in /var taken as the user's own
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C27      81.9s  a directory the user shares with its group taken as private
+KILLED   C27      56.5s  a directory the user shares with its group taken as private
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
-KILLED   C28     103.0s  a runner's private work directory under /var refused (no recording in CI)
+KILLED   C28      87.0s  a runner's private work directory under /var refused (no recording in CI)
            |   [OK] scenarioStem and safeName strip .uxs.yaml cleanly
            | Error: execution of an external program failed: '$BUILD_DIR/test-bin/test_recordings'
            | error: Recipe `test-recordings` failed on line 87 with exit code 1
