@@ -156,6 +156,36 @@ def alive(pid: int) -> bool:
     return st.exists() and st.read_text().split(") ")[1][0] != "Z"
 
 
+GONE_S = 60
+"""How long a SIGKILLed process may take to exit and be reaped before the test
+calls it a survivor: twice the 30 s after which the engine itself names a
+SIGKILLed process that is still present as stuck (`_await_exit`). A process
+that was killed is gone in milliseconds; one that was never sent the signal
+stays for its whole hour."""
+
+
+def reaped(pid: int, within: float = GONE_S) -> bool:
+    """`pid` is gone: `kill(pid, 0)` raises ProcessLookupError, so it has
+    exited and its zombie has been reaped, by its parent or by init (launchd
+    on macOS). This holds with and without /proc, unlike alive(), which
+    without /proc counts a zombie as running. An orphan reparented to this
+    test (a child subreaper after `become_subreaper`) is reaped here, as its
+    parent would. Polled up to `within` seconds."""
+    def gone() -> bool:
+        try:
+            os.waitpid(pid, os.WNOHANG)
+        except ChildProcessError:
+            pass
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        except PermissionError:
+            pass
+        return False
+    return wait_for(gone, within)
+
+
 def reap(d: Path):
     """End whatever the hanging arm in `d` left running, whatever the engine
     did: its grandchild (which the engine cannot reach without /proc), its
@@ -208,6 +238,13 @@ else:
     print("skip: the grandchild that left the process group is gone too "
           "(known gap without /proc: a process that left the arm's group survives it)",
           flush=True)
+# the arm's kill command (check.py) stayed in the arm's process group: ending
+# the group must end it, not only the group's leader. That is all the engine
+# promises without /proc, where its kill does not wait, so this one is waited
+# for (reaped()), with and without /proc alike
+cp = d / "check.pid"
+check(cp.exists() and reaped(int(cp.read_text())),
+      "the kill command, a member of the arm's process group other than its leader, is gone too")
 dp = d / "daemon.pid"
 if DAEMONS:
     check(dp.exists(), "the hanging arm started its daemon")
@@ -325,6 +362,9 @@ for sig in (_signal.SIGTERM, _signal.SIGINT, _signal.SIGHUP):
           f"{sig.name} mid-arm: the subject is restored, byte for byte")
     check(not planted_marker(d).exists(), f"{sig.name} mid-arm: no planted-arm marker is left")
     check(p.returncode != 0, f"{sig.name} mid-arm: the grade fails, it does not pass")
+    cp = d / "check.pid"
+    check(cp.exists() and reaped(int(cp.read_text())),
+          f"{sig.name} mid-arm: the kill command, in the arm's process group, is ended")
     gp = d / "grandchild.pid"
     if HAS_PROC:
         check(gp.exists() and not alive(int(gp.read_text())),
