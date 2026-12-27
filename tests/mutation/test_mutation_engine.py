@@ -34,7 +34,7 @@ if not DAEMONS:
 if not Path("/proc/self/stat").exists():
     print(f"note: no /proc on {sys.platform}: the engine cannot walk an arm's process tree "
           "and alive() reports every process gone, so the grandchild checks here prove "
-          "nothing (DemoVideoScript-pm a0c6b1f)", flush=True)
+          "nothing (a known gap on hosts without /proc)", flush=True)
 
 CHECK = r'''
 import os, subprocess, sys, time
