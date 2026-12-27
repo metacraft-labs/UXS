@@ -27,14 +27,17 @@ from pathlib import Path
 ENGINE = Path(__file__).resolve().parent / "mutation_engine.py"
 
 # Without /proc (macOS) the engine cannot walk an arm's process tree: it ends
-# the arm's process group, so the grandchild that left the group outlives the
-# arm, and alive() cannot tell a zombie from a live process. The checks that
-# the grandchild is gone could tell nothing there: they are skipped, and say
-# so, rather than pass. The test ends what an arm left itself (reap()).
+# the arm's process group, so the grandchild that left the group survives the
+# arm. That is a known gap of the engine there, not a check that can tell
+# nothing: the grandchild is a live sleeper, and alive() would see it running,
+# so the checks that it is gone would fail. They are skipped as a known gap,
+# and say so, rather than run red or pass. The test ends what an arm left
+# itself (reap()).
 HAS_PROC = Path("/proc/self/stat").exists()
 if not HAS_PROC:
-    print(f"note: no /proc on {sys.platform}: the engine cannot walk an arm's process tree, "
-          "so the checks that an arm's grandchild is gone are skipped", flush=True)
+    print(f"note: known gap without /proc on {sys.platform}: a process that left the arm's "
+          "group survives it, so the checks that an arm's grandchild is gone are skipped",
+          flush=True)
 # a daemon is in the engine's reach only where it can adopt orphans (Linux's
 # child subreaper) and find them (/proc); elsewhere the arm starts none and
 # nothing checks for one. The arm (CHECK) decides it the same way.
@@ -202,7 +205,9 @@ gpid = int(gp.read_text()) if gp.exists() else 0
 if HAS_PROC:
     check(gpid > 0 and not alive(gpid), "the grandchild that left the process group is gone too")
 else:
-    print("skip: the grandchild that left the process group is gone too (no /proc)", flush=True)
+    print("skip: the grandchild that left the process group is gone too "
+          "(known gap without /proc: a process that left the arm's group survives it)",
+          flush=True)
 dp = d / "daemon.pid"
 if DAEMONS:
     check(dp.exists(), "the hanging arm started its daemon")
@@ -325,7 +330,9 @@ for sig in (_signal.SIGTERM, _signal.SIGINT, _signal.SIGHUP):
         check(gp.exists() and not alive(int(gp.read_text())),
               f"{sig.name} mid-arm: the arm's grandchild is ended")
     else:
-        print(f"skip: {sig.name} mid-arm: the arm's grandchild is ended (no /proc)", flush=True)
+        print(f"skip: {sig.name} mid-arm: the arm's grandchild is ended "
+              "(known gap without /proc: a process that left the arm's group survives it)",
+              flush=True)
     if DAEMONS:
         dp = d / "daemon.pid"
         check(dp.exists() and not alive(int(dp.read_text())),
