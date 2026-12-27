@@ -11,7 +11,8 @@ proves nothing. Its time sets each arm's limit: `MUTATION_ARM_FACTOR` (3) times
 the clean run, at least `MUTATION_ARM_MIN_S` (300 s), at most
 `MUTATION_ARM_TIMEOUT_S` (2400 s). An arm still running at its limit is ended
 with every process it started (its session, including any that left its
-process group) and graded TIMEOUT. A mutation that makes the suite hang is a
+process group; without /proc, as on macOS, its process group only, see
+`kill_session`) and graded TIMEOUT. A mutation that makes the suite hang is a
 suite that cannot pass, so TIMEOUT counts as killed, but only when the clean
 run finished well inside the limit (at most half of it); otherwise the limit
 says nothing about the arm, and TIMEOUT counts as survived. The results file
@@ -64,9 +65,18 @@ ARM_MIN_S = float(os.environ.get("MUTATION_ARM_MIN_S", "300"))
 ARM_TIMEOUT_S = float(os.environ.get("MUTATION_ARM_TIMEOUT_S", "2400"))
 
 
+def _has_proc() -> bool:
+    """/proc is there to list processes and read their state (Linux). macOS
+    has none."""
+    return Path("/proc/self/stat").exists()
+
+
 def _procs() -> dict:
-    """Every process: pid -> (ppid, session id)."""
+    """Every process: pid -> (ppid, session id). Without /proc (macOS) no
+    process can be listed, and this is empty."""
     procs = {}
+    if not _has_proc():
+        return procs
     for d in os.listdir("/proc"):
         if not d.isdigit():
             continue
@@ -84,7 +94,7 @@ def _gone(pid: int) -> bool:
     /proc (macOS) a zombie cannot be told from a live process, so nothing is
     waited for there."""
     st = Path(f"/proc/{pid}/stat")
-    if not Path("/proc/self/stat").exists():
+    if not _has_proc():
         return True
     try:
         text = st.read_text()
@@ -142,7 +152,8 @@ def become_subreaper():
     the parent links even after leaving the arm's tree and its session: a
     daemon (forked twice, a session of its own, its parent gone) is the
     case. Where the call is unavailable this does nothing, and such a daemon
-    is out of reach, as it was before."""
+    is out of reach, as it was before. Finding the adopted orphans takes
+    /proc too: without it they are adopted but not found."""
     if not sys.platform.startswith("linux"):
         return
     try:
@@ -197,7 +208,22 @@ def kill_session(sid: int):
 
     The engine's own children count too: it runs one kill command at a time,
     and with `become_subreaper` every orphan the command leaves, a daemon
-    included, is reparented to the engine."""
+    included, is reparented to the engine.
+
+    Without /proc (macOS) no process can be listed, so the command's process
+    group is killed as a whole: `run_limited` starts the command in a session
+    of its own, so `sid` is also its process group id. One `killpg` reaches
+    every member of the group at once, so there is no scan for a fork to race
+    and nothing to freeze first. A process that moved to a group or session of
+    its own is not in the group and is not found, nor is an orphan the engine
+    adopted. Nothing is waited for: without /proc a zombie cannot be told from
+    a live process (`_gone`), and the killed members' pids are not known."""
+    if not _has_proc():
+        try:
+            os.killpg(sid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        return
     me = os.getpid()
     doomed = set()
     while True:

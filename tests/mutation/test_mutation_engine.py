@@ -17,6 +17,7 @@ whatever the clock says.
     python3 tests/mutation/test_mutation_engine.py
 """
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -25,19 +26,30 @@ from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parent / "mutation_engine.py"
 
+# Without /proc (macOS) the engine cannot walk an arm's process tree: it ends
+# the arm's process group, so the grandchild that left the group outlives the
+# arm, and alive() cannot tell a zombie from a live process. The checks that
+# the grandchild is gone could tell nothing there: they are skipped, and say
+# so, rather than pass. The test ends what an arm left itself (reap()).
+HAS_PROC = Path("/proc/self/stat").exists()
+if not HAS_PROC:
+    print(f"note: no /proc on {sys.platform}: the engine cannot walk an arm's process tree, "
+          "so the checks that an arm's grandchild is gone are skipped", flush=True)
 # a daemon is in the engine's reach only where it can adopt orphans (Linux's
-# child subreaper); elsewhere the arm starts none and nothing checks for one
-DAEMONS = sys.platform.startswith("linux")
+# child subreaper) and find them (/proc); elsewhere the arm starts none and
+# nothing checks for one. The arm (CHECK) decides it the same way.
+DAEMONS = sys.platform.startswith("linux") and HAS_PROC
 if not DAEMONS:
-    print(f"skip: no child subreaper on {sys.platform}; a daemon an arm starts may escape "
-          "the engine, so the daemon checks are skipped", flush=True)
-if not Path("/proc/self/stat").exists():
-    print(f"note: no /proc on {sys.platform}: the engine cannot walk an arm's process tree "
-          "and alive() reports every process gone, so the grandchild checks here prove "
-          "nothing (a known gap on hosts without /proc)", flush=True)
+    print(f"skip: no child subreaper or no /proc on {sys.platform}; a daemon an arm starts "
+          "may escape the engine, so the daemon checks are skipped", flush=True)
 
+# The grandchild sleeps only while the scratch harness's check.py exists: the
+# test removes its scratch directories when it ends, so a grandchild whose pid
+# was never written (an arm ended between its start and the write) ends then
+# too, rather than an hour later.
 CHECK = r'''
 import os, subprocess, sys, time
+from pathlib import Path
 mode = open("subject.txt").read().strip()
 if mode == "fail":
     print("the suite is red")
@@ -45,12 +57,19 @@ if mode == "fail":
 if mode == "hang":
     # a grandchild that leaves the process group, holding our output open,
     # and a command that never ends
-    g = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(3600)"],
+    g = subprocess.Popen([sys.executable, "-c",
+                          "import os, sys, time\n"
+                          "for _ in range(18000):\n"
+                          "    if not os.path.exists(sys.argv[1]): break\n"
+                          "    time.sleep(0.2)",
+                          os.path.abspath("check.py")],
                          start_new_session=True)
     open("grandchild.pid", "w").write(str(g.pid))
     # and a daemon: forked twice with a session of its own, its parent gone at
-    # once, so it is no descendant of the arm and in no session the arm has
-    if sys.platform.startswith("linux") and os.fork() == 0:
+    # once, so it is no descendant of the arm and in no session the arm has;
+    # only where the engine can adopt and find it (the test's DAEMONS)
+    if (sys.platform.startswith("linux") and Path("/proc/self/stat").exists()
+            and os.fork() == 0):
         os.setsid()
         if os.fork() == 0:
             open("daemon.pid.tmp", "w").write(str(os.getpid()))
@@ -121,12 +140,39 @@ def wait_for(cond, within: float = CAP_S) -> bool:
 
 
 def alive(pid: int) -> bool:
+    """`pid` is running. With /proc a zombie counts as gone. Without it a
+    zombie cannot be told from a live process and counts as running: enough
+    to see that a process started, not that one ended."""
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
         return False
+    if not HAS_PROC:
+        return True
     st = Path(f"/proc/{pid}/stat")
     return st.exists() and st.read_text().split(") ")[1][0] != "Z"
+
+
+def reap(d: Path):
+    """End whatever the hanging arm in `d` left running, whatever the engine
+    did: its grandchild (which the engine cannot reach without /proc), its
+    daemon and its kill command, so that no run of this test leaves a process
+    behind on a machine that persists between jobs. A pid already gone is
+    left alone."""
+    for name in ("grandchild.pid", "daemon.pid", "check.pid"):
+        try:
+            pid = int((d / name).read_text().strip())
+        except (OSError, ValueError):
+            continue
+        if alive(pid):
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                continue
+            try:
+                os.waitpid(pid, 0)    # an orphan this test adopted as subreaper
+            except ChildProcessError:
+                pass
 
 
 # the hanging arm's limit: long enough for any kill command here to start its
@@ -153,12 +199,16 @@ check(gp.exists(), "the hanging arm started its grandchild")
 gpid = int(gp.read_text()) if gp.exists() else 0
 # the engine's kill returns only once what it killed is gone, so each is
 # checked once, not waited for
-check(gpid > 0 and not alive(gpid), "the grandchild that left the process group is gone too")
+if HAS_PROC:
+    check(gpid > 0 and not alive(gpid), "the grandchild that left the process group is gone too")
+else:
+    print("skip: the grandchild that left the process group is gone too (no /proc)", flush=True)
 dp = d / "daemon.pid"
 if DAEMONS:
     check(dp.exists(), "the hanging arm started its daemon")
     dpid = int(dp.read_text()) if dp.exists() else 0
     check(dpid > 0 and not alive(dpid), "the daemon that left the arm's tree and session is gone too")
+reap(d)
 check((d / "subject.txt").read_text() == "pass\n", "the subject is restored")
 
 # 2. whether a TIMEOUT counts as killed, on the engine's own arithmetic with
@@ -214,6 +264,7 @@ results = results_file.read_text() if results_file.exists() else ""
 check(r.returncode == 1, "the gate is not met")
 check("TIMEOUT  H1" in results and "survived (the clean run took more than half the limit)" in results,
       "the timeout counts as survived, and the results say why")
+reap(d)
 
 # 3. a red suite on the unmutated tree grades nothing
 d = scratch("fail")
@@ -242,14 +293,17 @@ def wait_planted(d: Path, what: str) -> bool:
 
 def wait_running(d: Path) -> bool:
     """The hanging arm's kill command has started its grandchild and its
-    daemon: each pid file names a live process (an empty or half-written file
-    is not a start)."""
+    daemon and reached its hang: each pid file names a live process (an empty
+    or half-written file is not a start). The kill command writes its own pid
+    file last, so after this every process the arm starts has a pid file for
+    reap() to find."""
     def started(name: str) -> bool:
         try:
             return alive(int((d / name).read_text().strip()))
         except (OSError, ValueError):
             return False
-    return wait_for(lambda: started("grandchild.pid") and (not DAEMONS or started("daemon.pid")))
+    return wait_for(lambda: started("grandchild.pid") and (not DAEMONS or started("daemon.pid"))
+                    and started("check.pid"))
 
 for sig in (_signal.SIGTERM, _signal.SIGINT, _signal.SIGHUP):
     d = scratch("pass")
@@ -267,12 +321,16 @@ for sig in (_signal.SIGTERM, _signal.SIGINT, _signal.SIGHUP):
     check(not planted_marker(d).exists(), f"{sig.name} mid-arm: no planted-arm marker is left")
     check(p.returncode != 0, f"{sig.name} mid-arm: the grade fails, it does not pass")
     gp = d / "grandchild.pid"
-    check(gp.exists() and not alive(int(gp.read_text())),
-          f"{sig.name} mid-arm: the arm's grandchild is ended")
+    if HAS_PROC:
+        check(gp.exists() and not alive(int(gp.read_text())),
+              f"{sig.name} mid-arm: the arm's grandchild is ended")
+    else:
+        print(f"skip: {sig.name} mid-arm: the arm's grandchild is ended (no /proc)", flush=True)
     if DAEMONS:
         dp = d / "daemon.pid"
         check(dp.exists() and not alive(int(dp.read_text())),
               f"{sig.name} mid-arm: the arm's daemon is ended")
+    reap(d)
 
 # 5. an engine killed outright (SIGKILL, a host loss) cannot restore: the arm
 #    stays planted, and the next grade refuses and names it
@@ -283,13 +341,7 @@ check(wait_running(d), "SIGKILL: its kill command, grandchild and daemon are run
 p.kill()
 p.communicate()
 # nothing restored the tree, so nothing ended the arm's processes either: end them here
-for leftover in ("grandchild.pid", "daemon.pid", "check.pid"):
-    f = d / leftover
-    if f.exists():
-        try:
-            os.kill(int(f.read_text()), _signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+reap(d)
 check(planted_marker(d).exists(), "SIGKILL mid-arm: the planted-arm marker is left behind")
 r = subprocess.run([sys.executable, str(d / "run-scratch-mutations.py")], cwd=d, env=env,
                    capture_output=True, text=True, timeout=CAP_S)
